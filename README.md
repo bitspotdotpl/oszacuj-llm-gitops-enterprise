@@ -19,35 +19,43 @@ The entire communication is strictly **outbound-only** via secure TLS tunnels. N
 
 ```mermaid
 graph LR
-    %% Horizontal Architecture Layout
+    %% Main Horizontal Flow with Vertical Subgraph Layout
 
     %% LEFT LAYER
     subgraph REPOS [Secure Repositories]
         GR[Private Infrastructure Repo <br> Single Source of Truth]
     end
 
-    %% MIDDLE LAYER
+    %% MIDDLE LAYER (Stacked Vertically)
     subgraph ON_PREM [On-Premises / Local Network]
-        LS[Linux Server]
         AA[Azure Arc Agent]
+        LS[Linux Server]
         SSH[Internal SSH Service /22]
         
+        %% Vertical constraints & relations
         AA -->|Local Management| LS
         LS -->|Loopback Handshake| SSH
     end
 
-    %% RIGHT LAYER
+    %% RIGHT LAYER (Stacked Vertically)
     subgraph AZURE [Microsoft Azure Cloud]
         AM[Azure Arc Management]
         ME[Microsoft Entra ID <br> Role-Based Access Control]
         
+        %% Side-by-side or stacked relation
         AM <--> ME
+        
+        %% Force vertical stack alignment inside Azure
+        AM ~~~ ME
     end
 
-    %% HORIZONTAL FLOW CONNECTIONS
+    %% HORIZONTAL CONNECTIONS BETWEEN LAYERS
     GR -->|Secure Manifest Sync / Port 443| LS
     AA -->|Outbound HTTPS / Port 443| AM
 
+    %% Styling & Hidden Elements
+    classDef hidden display:none;
+    
     %% Corporate Enterprise Color Grading style
     style REPOS fill:#efebe9,stroke:#5d4037,stroke-width:1px
     style ON_PREM fill:#f9f9f9,stroke:#333,stroke-width:1px
@@ -56,6 +64,7 @@ graph LR
     style LS fill:#fff,stroke:#333,stroke-width:2px
     style AA fill:#fff,stroke:#333,stroke-width:2px
     style AM fill:#fff,stroke:#0288d1,stroke-width:2px
+
 
 ```
 
