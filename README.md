@@ -18,10 +18,10 @@ The architecture bridges an on-premises **MS SQL Server** engine with **Microsof
 The entire communication is strictly **outbound-only** via secure TLS tunnels. No inbound firewall modifications or public IP exposures were executed on the local site.
 
 ```mermaid
-graph TD
-    %% Vertical Top-Down Architecture Layout
+graph LR
+    %% Horizontal Architecture Layout
 
-    %% TOP LAYER
+    %% LEFT LAYER
     subgraph REPOS [Secure Repositories]
         GR[Private Infrastructure Repo <br> Single Source of Truth]
     end
@@ -36,22 +36,22 @@ graph TD
         LS -->|Loopback Handshake| SSH
     end
 
-    %% BOTTOM LAYER
+    %% RIGHT LAYER
     subgraph AZURE [Microsoft Azure Cloud]
         AM[Azure Arc Management]
         ME[Microsoft Entra ID <br> Role-Based Access Control]
+        
         AM <--> ME
     end
 
-    %% VERTICAL FLOW CONNECTIONS (Outbound Port 443 Only)
+    %% HORIZONTAL FLOW CONNECTIONS
     GR -->|Secure Manifest Sync / Port 443| LS
     AA -->|Outbound HTTPS / Port 443| AM
 
-    %% Corporate Enterprise Color Grading
+    %% Corporate Enterprise Color Grading style
     style REPOS fill:#efebe9,stroke:#5d4037,stroke-width:1px
     style ON_PREM fill:#f9f9f9,stroke:#333,stroke-width:1px
     style AZURE fill:#e1f5fe,stroke:#0288d1,stroke-width:1px
-    
     style GR fill:#fff,stroke:#5d4037,stroke-width:2px
     style LS fill:#fff,stroke:#333,stroke-width:2px
     style AA fill:#fff,stroke:#333,stroke-width:2px
